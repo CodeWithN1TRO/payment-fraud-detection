@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "XGBoost",
+  "version": "4e6defd9081c",
+  "os": "Linux",
+  "architecture": "x86_64",
+  "python": "3.12.16",
+  "requests": 500,
+  "warmup": 20,
+  "concurrency": 1,
+  "transport": "loopback HTTP, one persistent httpx client, synthetic payloads",
+  "p50_ms": 4.263,
+  "p95_ms": 8.469,
+  "p99_ms": 18.628
+}

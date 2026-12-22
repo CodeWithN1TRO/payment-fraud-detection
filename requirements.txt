@@ -1,0 +1,9 @@
+-r requirements-api.txt
+pandas==2.2.3
+matplotlib==3.10.8
+pytest==9.0.2
+httpx==0.28.1
+ruff==0.14.10
+scikit-learn==1.8.0
+joblib==1.5.3
+httpx2==2.18.1

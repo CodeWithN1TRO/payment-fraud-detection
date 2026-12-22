@@ -1,0 +1,15 @@
+**
+!requirements-api.txt
+!requirements-lock.txt
+!fraud/
+!fraud/*.py
+!models/
+!models/*.json
+!examples/
+!examples/*.json
+!web/
+!web/index.html
+!reports/
+!reports/holdout.json
+!reports/selection.json
+!reports/validation_policy.json

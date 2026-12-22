@@ -1,0 +1,60 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Trace payment scoring demo, IAM-authenticated Lambda Function URL
+Parameters:
+  Bucket:
+    Type: String
+  ObjectKey:
+    Type: String
+Resources:
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}'
+      RetentionInDays: 7
+  ExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: WriteFunctionLogs
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt Logs.Arn
+  Scoring:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Ref AWS::StackName
+      Architectures: [x86_64]
+      Runtime: python3.12
+      Handler: fraud.lambda_handler.handler
+      Role: !GetAtt ExecutionRole.Arn
+      Timeout: 30
+      MemorySize: 1024
+      Code:
+        S3Bucket: !Ref Bucket
+        S3Key: !Ref ObjectKey
+      Environment:
+        Variables:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+  Endpoint:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt Scoring.Arn
+      AuthType: AWS_IAM
+Outputs:
+  FunctionUrl:
+    Value: !GetAtt Endpoint.FunctionUrl
+  FunctionArn:
+    Value: !GetAtt Scoring.Arn

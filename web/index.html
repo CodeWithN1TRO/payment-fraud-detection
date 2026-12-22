@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace · Payment fraud detection</title>
+<style>
+:root{--ink:#182d31;--quiet:#566c6f;--bg:#f3f6f4;--line:#dce4e1;--green:#006954;--mint:#65e2bc;--red:#a13e29;--orange:#ffac7b;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;font:15px/1.48 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}
+header{background:white;border-bottom:1px solid var(--line)}.wrap,main{width:min(1160px,92%);margin:auto}
+.wrap,.row,.title,.head,.key,.value{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wrap{height:69px}.brand{display:flex;align-items:center;gap:10px;font-size:25px;font-weight:730;letter-spacing:-1.3px}
+.brand svg{color:white;background:var(--green);border-radius:10px;padding:5px}.muted,p{color:var(--quiet)}
+.tag,.eyebrow,th{font:600 11px/1.5 var(--mono);text-transform:uppercase;letter-spacing:1.05px}
+.tag{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;background:#e7f6ef;color:var(--green)}
+.tag:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3.7vw,38px);font-weight:660;letter-spacing:-1.65px;line-height:1.23}
+h2{font-size:21px;letter-spacing:-.65px;font-weight:650}h3{font-size:15px;font-weight:630}
+.title{margin:34px 0 22px;align-items:end}.title p{margin-top:7px}.eyebrow{color:var(--quiet)}
+.metrics,.panel{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 5px #163b331f,0 1px 2px #163b3304}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);padding:22px 0;margin:0 0 20px}
+.metric{padding:0 26px;border-left:1px solid var(--line)}.metric:first-child{border:0}.metric b{display:block;font-size:31px;letter-spacing:-1.1px;font-weight:640;margin:3px 0 0}
+small,.note{font-size:13px;color:var(--quiet);line-height:1.45}.panels{display:grid;grid-template-columns:1.06fr 1fr;gap:20px;align-items:start}
+.panel{padding:25px;min-width:0}.head{margin-bottom:16px}.group{display:flex;gap:4px;padding:4px;border-radius:10px;background:#eef3f1;margin-bottom:17px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:1px solid transparent;background:none;border-radius:8px;font-weight:600;font-size:14px;padding:10px 13px;transition:.15s}
+button:hover{background:#ecf3f0}button:disabled{cursor:wait;opacity:.6}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #0e978b;outline-offset:2px}
+.group button{flex:1;padding:7px 4px;color:var(--quiet);font-size:13px}.group button[aria-pressed=true]{background:white;color:var(--green);box-shadow:0 1px 4px #182d3121}
+.code{font:12px var(--mono);color:var(--quiet)}label{font-size:13px;font-weight:600;display:block}
+input[type=number]{display:block;border:1px solid #cbd7d4;border-radius:8px;padding:10px;background:#fff;width:100%;min-width:0;margin-top:5px;font:16px var(--mono);height:44px}
+form .row{align-items:end}form label{flex:1;min-width:0}.action{background:var(--green);color:white;height:44px;padding:0 20px}.action:hover{background:#005346}
+details{margin-top:12px;font-size:13px;color:var(--quiet)}summary{cursor:pointer;font-weight:550}#inputs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:10px 0}#inputs input{height:34px;font-size:13px;padding:6px}
+.result{background:#142f33;color:white;border-radius:12px;padding:20px;margin:16px 0 13px}
+.result .eyebrow,.result .key{color:#c3d7d5}.value{margin:4px 0 20px}.value b{font:500 34px/1.25 var(--mono);letter-spacing:-1.8px}
+#verdict{background:var(--mint);color:#11332d;font-weight:650;border-radius:6px;padding:6px 11px;font-size:14px}
+#verdict.review{background:var(--orange);color:#5c230f}.rail{height:9px;border-radius:6px;position:relative;background:linear-gradient(90deg,#38756b var(--cut),#a45439 var(--cut))}
+#pin{height:17px;width:5px;border-radius:4px;position:absolute;top:-4px;transform:translateX(-50%);background:white;box-shadow:0 0 0 2px #142f33;transition:left .3s}
+.key{margin-top:10px;font-size:12px}.key b{font-weight:600}.result .key{font-family:var(--mono)}
+.work{margin:20px 0 10px}.work output{font:500 25px var(--mono);letter-spacing:-1px}
+.link{padding:4px 0;color:var(--green);font-size:13px}.link:hover{background:none;text-decoration:underline}
+input[type=range]{display:block;width:100%;margin:8px 0 0;accent-color:var(--green);cursor:pointer}
+.rule{height:1px;background:var(--line);margin:19px 0}.stack{display:flex;overflow:hidden;border-radius:5px;height:15px;margin-top:10px;background:#e7eceb}
+.stack i{background:#07826a;transition:width .2s}.stack i:last-child{background:#f4b58b}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin:20px 0 16px}.stats strong{display:block;font-size:24px;letter-spacing:-.7px;font-weight:630}.stats div{background:var(--bg);border-radius:9px;padding:12px}
+.stats small{font-size:12px}.dot{width:9px;height:9px;display:inline-block;border-radius:2px;margin-right:6px;background:#07826a}.dot.warm{background:#f4b58b}
+.bottom{margin-top:20px}.outline{border-color:#bcd0ca;color:var(--green);padding:8px 13px}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left;font-size:14px}td,th{padding:11px 9px;border-bottom:1px solid var(--line)}th{color:var(--quiet)}tr:last-child td{border:0}.scroll{overflow-x:auto}
+.pill{font-weight:620;color:var(--green);font-size:13px}.pill.review,#error{color:var(--red)}#error{font-size:13px;margin-top:6px}
+#cv{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:12px}.cv-number{font-family:var(--mono);font-size:14px;color:var(--green)}
+footer{padding:25px 0 38px;color:var(--quiet);font-size:13px}a{color:var(--green)}[hidden]{display:none!important}
+@media(max-width:890px){.panels{grid-template-columns:1fr}.metric{padding:0 15px}.title{display:block}.title .eyebrow{display:block;margin-top:12px}.metric b{font-size:26px}.stats div{padding:10px}}
+@media(max-width:620px){.metrics{grid-template-columns:1fr 1fr;row-gap:20px;padding:17px 0}.metric:nth-child(3){border:0}.panel{padding:17px}.title{margin:22px 0 15px}.wrap{height:60px}.brand{font-size:21px}.code{font-size:11px}.action{padding:0 12px}.stats{gap:6px}.stats strong{font-size:19px}.stats small{font-size:11px}.stats div{padding:8px}#inputs{grid-template-columns:repeat(3,minmax(0,1fr))}h2{font-size:19px}.eyebrow,.tag{font-size:10px}.value b{font-size:28px}.result{padding:16px}.metric small{font-size:12px}.bottom .head{flex-wrap:wrap}.group button{font-size:12px}}
+@media(max-width:560px){th:nth-child(2),td:nth-child(2),th:nth-child(6),td:nth-child(6){display:none}th,td{padding:10px 3px;font-size:12px}th{font-size:10px;letter-spacing:0}table{white-space:normal;overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand"><svg viewBox="0 0 28 28" width="34" height="34" aria-hidden="true"><path d="M3 15h5l4-10 5 18 4-12 2 4h3" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Trace</div>
+<div class="row"><a href="/docs" id="docs" class="code">API docs</a><span class="tag" id="mode"></span></div></div></header>
+<main>
+<div class="title"><div><h1>Payment fraud detection</h1><p id="summary"></p></div><span class="eyebrow" id="version"></span></div>
+<section class="metrics" aria-label="Final test results" id="metrics"></section>
+<div class="panels">
+<section class="panel"><div class="head"><h2>Score a payment</h2><span class="eyebrow">Synthetic data</span></div>
+<div class="group" id="scenarios" aria-label="Sample payments"><button data-id="routine">Routine</button><button data-id="unusual">Unusual</button><button data-id="review">High risk</button></div>
+<form id="payment"><div class="row"><label>Amount<input type="number" id="amount" required min="0" max="1000000000" step="any"></label><button class="action" id="submit">Score payment &nbsp; →</button></div>
+<details><summary>Edit 28 anonymised features</summary><div id="inputs"></div></details>
+</form><p id="error" role="alert"></p>
+<div class="result" id="result" aria-live="polite"><div class="eyebrow">Model score</div><div class="value"><b id="score">—</b><span id="verdict">Scoring</span></div>
+<div class="rail"><i id="pin"></i></div><div class="key"><span>0</span><span id="cutoff"></span><span>1</span></div></div>
+<p class="note">Higher scores indicate more risk. The model sends payments at or above the cutoff to review. Scores are uncalibrated.</p>
+</section>
+<section class="panel" id="lab"><div class="head"><h2>Review threshold</h2><span class="eyebrow">Validation</span></div>
+<p class="note" id="labIntro"></p>
+<div class="row work"><output id="trial" for="range"></output><button class="link" id="reset">Reset to model cutoff</button></div>
+<input id="range" aria-label="Simulated validation threshold" type="range" min="0" step="1">
+<div class="key muted"><span>More reviews</span><span>Fewer reviews</span></div>
+<div class="rule"></div><div class="row"><h3>Fraud caught</h3><b id="captured"></b></div>
+<div class="stack"><i id="caught"></i><i id="missed"></i></div>
+<div class="key"><span><i class="dot"></i><span id="found"></span></span><span><i class="dot warm"></i><span id="lost"></span></span></div>
+<div class="stats" aria-live="polite"><div><small>Precision</small><strong id="precision"></strong></div><div><small>Recall</small><strong id="recall"></strong></div><div><small>False alerts</small><strong id="fp"></strong></div></div>
+<p class="note" id="volume"></p></section>
+</div>
+<section class="panel bottom"><div class="head"><div><h2>Session activity</h2><p class="note">Replay 12 synthetic payments. Only the last six scores stay on screen.</p></div><button class="outline" id="replay">▶ &nbsp; Start replay</button></div>
+<div class="scroll"><table><thead><tr><th>Payment</th><th>Sample</th><th>Amount</th><th>Score</th><th>Decision</th><th>Elapsed</th></tr></thead><tbody id="history"></tbody></table></div></section>
+<section class="panel bottom" id="comparison"><h2>Model comparison</h2><p class="note">Mean average precision across three expanding time folds on training data.</p><div id="cv"></div></section>
+<footer>Trace &nbsp; / &nbsp; ULB and Worldline credit card benchmark &nbsp; · &nbsp; Use synthetic inputs only. Never enter real card or customer details.</footer>
+</main>
+<script>
+"use strict";
+const data=/*__TRACE_DATA__*/null;
+const $=id=>document.getElementById(id), txt=(id,s)=>$(id).textContent=s;
+const fmt=x=>x.toLocaleString("en-US"),pct=x=>(x*100).toFixed(1)+"%",m=data.meta,c=m.threshold;
+txt("mode",data.offline?"Offline model":"FastAPI");
+$("docs").hidden=data.offline;
+txt("version",m.model+"  /  "+m.model_sha256.slice(0,8));
+txt("cutoff","Review ≥ "+c.toFixed(4));
+$("result").style.setProperty("--cut",pct(c));
+function stat(label,value,note){
+ const box=document.createElement("div");box.className="metric";
+ for(const [tag,text] of [["div",label],["b",value],["small",note]]){
+   const el=document.createElement(tag);el.textContent=text;if(tag==="div")el.className="eyebrow";box.append(el);
+ }$("metrics").append(box);
+}
+if(data.test){
+ const t=data.test,v=data.validation;
+ txt("summary","Final test · "+fmt(t.rows)+" later payments, including "+t.frauds+" frauds");
+ stat("Precision",pct(t.precision),t.tp+" of "+t.alerts+" alerts correct");
+ stat("Recall",pct(t.recall),t.tp+" of "+t.frauds+" frauds caught");
+ stat("PR-AUC",t.average_precision.toFixed(4),"Average precision");
+ stat("False alerts",fmt(t.fp),fmt(t.fn)+" frauds missed");
+ txt("labIntro","Explore the trade-off on "+fmt(v.rows)+" validation payments. This slider leaves the scoring model unchanged.");
+ const points=data.policy,range=$("range");
+ range.max=points.length-1;
+ function showPolicy(){
+   const [cut,tp,fp]=points[+range.value],r=tp/v.frauds,alerts=tp+fp;
+   txt("trial",cut.toFixed(4));range.setAttribute("aria-valuetext",cut.toFixed(4));
+   txt("found",tp+" caught"); txt("lost",(v.frauds-tp)+" missed");
+   txt("captured",tp+" / "+v.frauds);$("caught").style.width=pct(r);$("missed").style.width=pct(1-r);
+   txt("precision",alerts?pct(tp/alerts):"—");txt("recall",pct(r));txt("fp",fmt(fp));
+   txt("volume",fmt(alerts)+" payments would need review at this cutoff, including "+fmt(fp)+" legitimate "+(fp===1?"payment.":"payments."));
+ }
+ function reset(){range.value=points.findIndex(p=>p[0]===c);showPolicy()}
+ range.oninput=showPolicy;$("reset").onclick=reset;reset();
+ for(const [name,value] of Object.entries(data.cv).sort((a,b)=>b[1]-a[1])){
+   const line=document.createElement("span"),num=document.createElement("strong");line.textContent=name+"  ";
+   num.className="cv-number";num.textContent=value.toFixed(4);line.append(num);$("cv").append(line);
+ }
+}else{
+ txt("summary","Scoring mode · No matching evaluation report");
+ for(const id of ["metrics","lab","comparison"])$(id).hidden=true;
+}
+for(const key of m.features.slice(0,-1)){
+ const label=document.createElement("label"),field=document.createElement("input");label.textContent=key;
+ Object.assign(field,{id:key,type:"number",step:"any",min:-1e9,max:1e9,required:true});label.append(field);$("inputs").append(label);
+}
+// Only for this binary, numeric XGBoost export. Preserve float32 split comparisons.
+function localScore(row){
+ const f=Math.fround, x=m.features.map(k=>f(row[k])),base=f(data.base);
+ let margin=f(-Math.log(f(f(1/base)-1)));
+ for(const [left,right,col,val] of data.trees){
+   let i=0;
+   while(left[i]!==-1)i=x[col[i]]<f(val[i])?left[i]:right[i];
+   margin=f(margin+f(val[i]));
+ }
+ const score=f(1/f(1+f(Math.exp(-margin))));
+ return {score,decision:score>=c?"review":"pass"};
+}
+let count=0,scenario="review",timer=null,busy=false,sequence=0;
+const names={routine:"Routine",unusual:"Unusual",review:"High risk",custom:"Edited"};
+function choose(id,delta=0){
+ scenario=id;
+ for(const [k,x] of Object.entries(data.samples[id]))$(k==="Amount"?"amount":k).value=k==="Amount"?(x+delta).toFixed(2):x;
+ highlight();
+}
+function highlight(){for(const b of $("scenarios").children)b.setAttribute("aria-pressed",b.dataset.id===scenario)}
+function stop(){clearInterval(timer);timer=null;txt("replay","▶  Start replay")}
+function edited(){stop();scenario="custom";highlight();$("result").hidden=true;txt("error","")}
+$("payment").oninput=edited;
+async function submit(){
+ if(busy)return;
+ const row=Object.fromEntries(m.features.map(k=>[k,$(k==="Amount"?"amount":k).valueAsNumber]));
+ if(!Object.values(row).every(Number.isFinite))return;
+ const label=names[scenario],start=performance.now();
+ busy=true;$("submit").disabled=true;txt("error","");
+ for(const b of $("scenarios").children)b.disabled=true;
+ try{
+   let result;
+   if(data.offline)result=localScore(row);
+   else{
+     const r=await fetch("/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(row)});
+     if(!r.ok)throw Error("Scoring failed ("+r.status+"). Check the input and API.");
+     result=await r.json();if(result.version!==m.model_sha256.slice(0,12))throw Error("Model version changed. Reload this page.");
+   }
+   const elapsed=performance.now()-start,review=result.decision==="review";
+   const decision=review?"Review":"Pass";
+   if(m.features.every(k=>row[k]===$(k==="Amount"?"amount":k).valueAsNumber)){
+     $("result").hidden=false;txt("score",result.score.toFixed(6));txt("verdict",decision);
+     $("verdict").classList.toggle("review",review);$("pin").style.left=pct(result.score);
+   }
+   const tr=document.createElement("tr");
+   for(const item of ["#"+String(++count).padStart(3,"0"),label,row.Amount.toFixed(2),result.score.toFixed(6),decision,elapsed<.1?"<0.1 ms":elapsed.toFixed(1)+" ms"]){
+     const td=document.createElement("td");td.textContent=item;if(item===decision)td.className="pill "+result.decision;tr.append(td);
+   }
+   $("history").prepend(tr);if($("history").children.length>6)$("history").lastChild.remove();
+ }catch(error){stop();$("result").hidden=true;txt("error",error.message)}
+ finally{busy=false;$("submit").disabled=false;for(const b of $("scenarios").children)b.disabled=false}
+}
+$("payment").onsubmit=event=>{event.preventDefault();stop();submit()};
+for(const b of $("scenarios").children)b.onclick=()=>{stop();choose(b.dataset.id);submit()};
+$("replay").onclick=()=>{
+ if(timer){stop();return}
+ sequence=0;
+ function tick(){
+   if(busy)return;
+   const id=["routine","routine","unusual","routine","review","routine","unusual","routine","routine","review","unusual","routine"][sequence];
+   choose(id,(sequence+1)*2.83);submit();sequence++;
+   txt("replay","Stop replay · "+sequence+"/12");if(sequence===12)stop();
+ }
+ timer=setInterval(tick,1150);tick();
+};
+choose("review");submit();
+</script>
+</body>
+</html>
